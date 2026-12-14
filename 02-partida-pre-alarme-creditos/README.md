@@ -49,6 +49,14 @@ Variáveis internas: `LIBERA`, `SEM_CREDITO`, `PRE_ALARME`, `PRE_FIM`, `MOTOR`, 
 ![Rungs 5 a 8](images/ladder-2.png)
 ![Rungs 8 a 11](images/ladder-3.png)
 
+## Simulação no OpenPLC Editor
+
+![Simulação](images/simulacao.gif)
+
+| Pré-alarme (sirene + giroflex) | Motor ligado (K1) | Sem créditos |
+|---|---|---|
+| ![](images/sim-pre-alarme.png) | ![](images/sim-motor-ligado.png) | ![](images/sim-sem-creditos.png) |
+
 ## Roteiro de testes (simulador)
 
 No Debugger, force `BT_DESLIGA` em False e `TERMICO_OK` em True. Para testes rápidos, reduza os tempos dos temporizadores e depois restaure.
