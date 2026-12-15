@@ -22,7 +22,7 @@ A sirene toca apenas nos 10 s de pré-alarme. O giroflex fica ativo no pré-alar
 |---|---|---|---|
 | Entrada | `BT_LIGA` | %IX0.0 | Botoeira liga, NA, não retentiva |
 | Entrada | `BT_DESLIGA` | %IX0.1 | Botoeira desliga, NA (contato negado `]/[` no ladder) |
-| Entrada | `TERMICO_OK` | %IX0.2 | Contato NF do relé térmico (TRUE = normal) |
+| Entrada | `TERMICO_OK` | %IX0.2 | Contato NA do relé térmico, lido com `]/[` (TRUE = térmico atuado) |
 | Saída | `SIRENE` | %QX0.0 | Sirene (pré-alarme) |
 | Saída | `GIROFLEX` | %QX0.1 | Giroflex (pré-alarme e motor ligado) |
 | Saída | `K1` | %QX0.2 | Bobina do contator do motor |
@@ -59,12 +59,12 @@ Variáveis internas: `LIBERA`, `SEM_CREDITO`, `PRE_ALARME`, `PRE_FIM`, `MOTOR`, 
 
 ## Roteiro de testes (simulador)
 
-No Debugger, force `BT_DESLIGA` em False e `TERMICO_OK` em True. Para testes rápidos, reduza os tempos dos temporizadores e depois restaure.
+No Debugger, force `BT_DESLIGA` e `TERMICO_OK` em False (repouso). Para testes rápidos, reduza os tempos dos temporizadores e depois restaure.
 
 1. **Partida:** pulso em `BT_LIGA`. Sirene e giroflex ligam. Ao fim do pré-alarme, `MOTOR` e `K1` ligam, a sirene apaga e `CREDITOS` cai para 4.
 2. **Desligar:** pulso em `BT_DESLIGA`. `MOTOR`, `K1` e giroflex desligam.
 3. **Cancelar no pré-alarme:** pulso em `BT_DESLIGA` antes do fim. Tudo apaga e `CREDITOS` não muda.
-4. **Térmico:** com o motor ligado, force `TERMICO_OK` em False. O motor desliga.
+4. **Térmico:** com o motor ligado, force `TERMICO_OK` em True. O motor desliga.
 5. **Créditos:** repita partidas até `CREDITOS = 0`. `BT_LIGA` é ignorado. Ao fim da contagem, `CREDITOS` volta a 5.
 
 ## Código equivalente (Texto Estruturado)
@@ -77,4 +77,4 @@ Contato de borda de subida `]P[`, selo, temporizador TON, aritmética (SUB e MOV
 
 ## Como abrir
 
-Abra a pasta [`projeto/`](projeto) no OpenPLC Editor.
+Abra esta pasta no OpenPLC Editor (File > Open Project); o `project.json` está na raiz dela.

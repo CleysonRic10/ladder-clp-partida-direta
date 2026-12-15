@@ -5,7 +5,7 @@ PROGRAM main
   VAR
     BT_LIGA    AT %IX0.0 : BOOL;   (* botoeira liga, NA, não retentiva *)
     BT_DESLIGA AT %IX0.1 : BOOL;   (* botoeira desliga, NA: TRUE = pressionada *)
-    TERMICO_OK AT %IX0.2 : BOOL;   (* contato NF do relé térmico: TRUE = normal *)
+    TERMICO_OK AT %IX0.2 : BOOL;   (* contato NA do relé térmico (95-98): TRUE = térmico atuado *)
     SIRENE     AT %QX0.0 : BOOL;
     GIROFLEX   AT %QX0.1 : BOOL;
     K1         AT %QX0.2 : BOOL;   (* bobina do contator do motor *)
@@ -22,7 +22,7 @@ PROGRAM main
   END_VAR
 
   R_LIGA(CLK := BT_LIGA);
-  LIBERA := (NOT BT_DESLIGA) AND TERMICO_OK;
+  LIBERA := (NOT BT_DESLIGA) AND (NOT TERMICO_OK);
 
   (* Liga: só aceita se houver crédito e o motor estiver parado *)
   IF R_LIGA.Q AND LIBERA AND (CREDITOS > 0) AND NOT PRE_ALARME AND NOT MOTOR THEN
