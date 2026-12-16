@@ -27,6 +27,16 @@
         "globalVariables": []
       }
     },
-    "libraries": []
+    "libraries": [],
+    "debugVariables": {
+      "pous": {
+        "main": [
+          "BT_DESLIGA",
+          "CREDITOS",
+          "TERMICO_OK",
+          "BT_LIGA"
+        ]
+      }
+    }
   }
 }
