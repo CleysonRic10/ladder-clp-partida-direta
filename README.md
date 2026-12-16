@@ -1,4 +1,4 @@
-# Ladder CLP – Partida direta
+# Ladder CLP – Projetos com OpenPLC
 
 Projetos de automação industrial em **Ladder (IEC 61131-3)** feitos no [OpenPLC Editor](https://github.com/Autonomy-Logic/openplc-editor), do básico ao intermediário. Cada projeto tem o diagrama, a tabela de entradas e saídas, o roteiro de testes e o projeto pronto para abrir no editor.
 
