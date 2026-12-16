@@ -3,15 +3,15 @@
 
 PROGRAM main
   VAR
-    BT_LIGA    AT %IX0.0 : BOOL;   (* botoeira liga, NA, não retentiva *)
-    BT_DESLIGA AT %IX0.1 : BOOL;   (* botoeira desliga, NA: TRUE = pressionada *)
-    TERMICO_OK AT %IX0.2 : BOOL;   (* contato NA do relé térmico (95-98): TRUE = térmico atuado *)
+    BT_LIGA    AT %MX0.0 : BOOL;   (* botoeira liga, NA, não retentiva *)
+    BT_DESLIGA AT %MX0.1 : BOOL;   (* botoeira desliga, NA: TRUE = pressionada *)
+    TERMICO_OK AT %MX0.2 : BOOL;   (* contato NA do relé térmico (95-98): TRUE = térmico atuado *)
     SIRENE     AT %QX0.0 : BOOL;
     GIROFLEX   AT %QX0.1 : BOOL;
     K1         AT %QX0.2 : BOOL;   (* bobina do contator do motor *)
   END_VAR
   VAR
-    CREDITOS   : INT := 5;
+    CREDITOS   AT %MW0 : INT := 5;   (* exposto ao Modbus para a IHM *)
     LIBERA     : BOOL;
     PRE_ALARME : BOOL;
     MOTOR      : BOOL;

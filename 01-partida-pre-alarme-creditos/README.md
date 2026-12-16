@@ -1,4 +1,4 @@
-# 02 – Partida de motor com pré-alarme e créditos
+# 01 – Partida de motor com pré-alarme e créditos
 
 Partida direta de motor trifásico com **pré-alarme de 10 s** (sirene e giroflex) e **limite de 5 acionamentos**, com recarga temporizada. Feito em Ladder (IEC 61131-3) no OpenPLC Editor.
 
@@ -20,12 +20,15 @@ A sirene toca apenas nos 10 s de pré-alarme. O giroflex fica ativo no pré-alar
 
 | Tipo | Variável | Endereço | Função |
 |---|---|---|---|
-| Entrada | `BT_LIGA` | %IX0.0 | Botoeira liga, NA, não retentiva |
-| Entrada | `BT_DESLIGA` | %IX0.1 | Botoeira desliga, NA (contato negado `]/[` no ladder) |
-| Entrada | `TERMICO_OK` | %IX0.2 | Contato NA do relé térmico, lido com `]/[` (TRUE = térmico atuado) |
+| Memória | `BT_LIGA` | %MX0.0 | Botoeira liga, NA, não retentiva (IHM envia pulso) |
+| Memória | `BT_DESLIGA` | %MX0.1 | Botoeira desliga, NA (contato negado `]/[` no ladder) |
+| Memória | `TERMICO_OK` | %MX0.2 | Contato NA do relé térmico, lido com `]/[` (TRUE = térmico atuado) |
 | Saída | `SIRENE` | %QX0.0 | Sirene (pré-alarme) |
 | Saída | `GIROFLEX` | %QX0.1 | Giroflex (pré-alarme e motor ligado) |
 | Saída | `K1` | %QX0.2 | Bobina do contator do motor |
+| Memória | `CREDITOS` | %MW0 | Saldo de acionamentos (INT), lido pela IHM |
+
+As entradas estão em `%MX` (memória) e não em `%IX`: o OpenPLC Runtime v4 roda em container, sem pinos físicos, e nada produz `%IX` nesse alvo. Com `%MX`, a IHM escreve nelas pelo Modbus.
 
 Variáveis internas: `LIBERA`, `SEM_CREDITO`, `PRE_ALARME`, `PRE_FIM`, `MOTOR`, `RECARGA`, `CREDITOS` (INT, inicia em 5) e os temporizadores `TON`.
 
@@ -56,6 +59,39 @@ Variáveis internas: `LIBERA`, `SEM_CREDITO`, `PRE_ALARME`, `PRE_FIM`, `MOTOR`, 
 | Pré-alarme (sirene + giroflex) | Motor ligado (K1) | Sem créditos |
 |---|---|---|
 | ![](images/sim-pre-alarme.png) | ![](images/sim-motor-ligado.png) | ![](images/sim-sem-creditos.png) |
+
+## IHM
+
+Há duas páginas em `ihm/`:
+
+- **`ihm/index.html`** — IHM ligada ao CLP real por Modbus TCP. Lê as lâmpadas e envia os comandos de LIGA, DESLIGA e da chave do térmico.
+- **`ihm/simulacao.html`** — a mesma tela, sem CLP: reproduz a lógica em JavaScript para demonstrar sem instalar nada. Abra no navegador.
+
+![IHM da partida de motor](images/ihm.png)
+
+### Como rodar a IHM com o CLP
+
+Mesmo fluxo do projeto [02 – Semáforo de 2 vias](../02-semaforo-2-vias):
+
+```bash
+docker compose up -d                 # OpenPLC Runtime v4 + ponte Modbus
+pip install -r requirements.txt
+python3 ihm/servidor.py              # abre http://localhost:8000
+```
+
+No OpenPLC Editor: **Device → Configuration** (OpenPLC Runtime v4, IP `127.0.0.1`), **Build and upload**, depois **Start** no PLC. Confira em **Servers → Modbus** que o buffer mapping está em `%QX` = 8, `%MX` = 3 e `%MW` = 1.
+
+| Coil | Endereço | Variável | Acesso |
+|---|---|---|---|
+| 0 | %QX0.0 | SIRENE | leitura |
+| 1 | %QX0.1 | GIROFLEX | leitura |
+| 2 | %QX0.2 | K1 | leitura |
+| 8 | %MX0.0 | BT_LIGA | leitura e escrita (pulso) |
+| 9 | %MX0.1 | BT_DESLIGA | leitura e escrita (pulso) |
+| 10 | %MX0.2 | TERMICO_OK | leitura e escrita (estado) |
+| holding 0 | %MW0 | CREDITOS | leitura |
+
+Variáveis de ambiente do servidor: `PLC_HOST` (padrão `127.0.0.1`), `PLC_PORT` (padrão `1503`, a porta da ponte), `PLC_UNIT` (padrão `1`) e `IHM_PORT` (padrão `8000`).
 
 ## Roteiro de testes (simulador)
 

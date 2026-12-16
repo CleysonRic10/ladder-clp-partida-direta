@@ -1,0 +1,24 @@
+{
+  "name": "Modbus",
+  "protocol": "modbus-tcp",
+  "modbusSlaveConfig": {
+    "enabled": true,
+    "transports": [
+      "tcp"
+    ],
+    "networkInterface": "127.0.0.1",
+    "port": 1502,
+    "bufferMapping": {
+      "holdingRegisters": {
+        "mwCount": 1
+      },
+      "coils": {
+        "qxBits": 8,
+        "mxBits": 3
+      },
+      "discreteInputs": {
+        "ixBits": 0
+      }
+    }
+  }
+}

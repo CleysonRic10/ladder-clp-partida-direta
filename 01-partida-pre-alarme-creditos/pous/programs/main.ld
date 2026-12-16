@@ -1,11 +1,11 @@
 PROGRAM main
   VAR
-    BT_DESLIGA : BOOL AT %IX0.1 := FALSE;
+    BT_DESLIGA : BOOL AT %MX0.1 := FALSE;
     LIBERA : BOOL;
-    CREDITOS : INT := 5;
-    TERMICO_OK : BOOL AT %IX0.2 := FALSE;
+    CREDITOS : INT AT %MW0 := 5;
+    TERMICO_OK : BOOL AT %MX0.2 := FALSE;
     SEM_CREDITO : BOOL;
-    BT_LIGA : BOOL AT %IX0.0;
+    BT_LIGA : BOOL AT %MX0.0;
     MOTOR : BOOL;
     PRE_FIM : BOOL;
     PRE_ALARME : BOOL;
@@ -687,11 +687,11 @@ PROGRAM main
       "comment": "SEM_CREDITO (aviso de créditos esgotados)",
       "defaultBounds": [
         293.4,
-        130
+        143
       ],
       "reactFlowViewport": [
         293.4,
-        150
+        163
       ],
       "nodes": [
         {
@@ -772,10 +772,10 @@ PROGRAM main
             "deletable": false
           },
           "width": 0,
-          "height": 130,
+          "height": 143,
           "measured": {
             "width": 0,
-            "height": 130
+            "height": 143
           },
           "draggable": false,
           "selectable": false,
@@ -830,11 +830,11 @@ PROGRAM main
               {
                 "glbPosition": {
                   "x": 88.6,
-                  "y": 105
+                  "y": 118
                 },
                 "relPosition": {
                   "x": 0,
-                  "y": 97
+                  "y": 110
                 },
                 "id": "IN2",
                 "position": "left",
@@ -922,11 +922,11 @@ PROGRAM main
               {
                 "glbPosition": {
                   "x": 88.6,
-                  "y": 105
+                  "y": 118
                 },
                 "relPosition": {
                   "x": 0,
-                  "y": 97
+                  "y": 110
                 },
                 "id": "IN2",
                 "position": "left",
@@ -1098,10 +1098,10 @@ PROGRAM main
             "deletable": true
           },
           "width": 75.6,
-          "height": 110,
+          "height": 123,
           "measured": {
             "width": 75.6,
-            "height": 110
+            "height": 123
           },
           "draggable": true,
           "selectable": true,
@@ -1222,10 +1222,10 @@ PROGRAM main
             "deletable": false
           },
           "width": 0,
-          "height": 130,
+          "height": 143,
           "measured": {
             "width": 0,
-            "height": 130
+            "height": 143
           },
           "draggable": false,
           "selectable": false,
@@ -1391,10 +1391,10 @@ PROGRAM main
             "y": 78
           },
           "width": 62.599999999999994,
-          "height": 18,
+          "height": 31,
           "measured": {
             "width": 62.599999999999994,
-            "height": 18
+            "height": 31
           },
           "data": {
             "handles": [
@@ -1487,7 +1487,7 @@ PROGRAM main
           "type": "variable",
           "position": {
             "x": 14,
-            "y": 96
+            "y": 109
           },
           "width": 62.599999999999994,
           "height": 18,
@@ -1504,7 +1504,7 @@ PROGRAM main
                 "type": "source",
                 "glbPosition": {
                   "x": 76.6,
-                  "y": 105
+                  "y": 118
                 },
                 "relPosition": {
                   "x": 62.599999999999994,
@@ -1521,7 +1521,7 @@ PROGRAM main
                 "type": "source",
                 "glbPosition": {
                   "x": 76.6,
-                  "y": 105
+                  "y": 118
                 },
                 "relPosition": {
                   "x": 62.599999999999994,
@@ -1536,7 +1536,7 @@ PROGRAM main
               "type": "source",
               "glbPosition": {
                 "x": 76.6,
-                "y": 105
+                "y": 118
               },
               "relPosition": {
                 "x": 62.599999999999994,
@@ -7056,11 +7056,11 @@ PROGRAM main
       "comment": "Gasta 1 crédito a cada partida",
       "defaultBounds": [
         312.79999999999995,
-        108
+        121
       ],
       "reactFlowViewport": [
         312.79999999999995,
-        128
+        141
       ],
       "nodes": [
         {
@@ -7141,10 +7141,10 @@ PROGRAM main
             "deletable": false
           },
           "width": 0,
-          "height": 108,
+          "height": 121,
           "measured": {
             "width": 0,
-            "height": 108
+            "height": 121
           },
           "draggable": false,
           "selectable": false,
@@ -7345,11 +7345,11 @@ PROGRAM main
               {
                 "glbPosition": {
                   "x": 148.6,
-                  "y": 83
+                  "y": 96
                 },
                 "relPosition": {
                   "x": 0,
-                  "y": 64
+                  "y": 77
                 },
                 "id": "IN2",
                 "position": "left",
@@ -7437,11 +7437,11 @@ PROGRAM main
               {
                 "glbPosition": {
                   "x": 148.6,
-                  "y": 83
+                  "y": 96
                 },
                 "relPosition": {
                   "x": 0,
-                  "y": 64
+                  "y": 77
                 },
                 "id": "IN2",
                 "position": "left",
@@ -7630,10 +7630,10 @@ PROGRAM main
             "deletable": true
           },
           "width": 75.6,
-          "height": 77,
+          "height": 90,
           "measured": {
             "width": 75.6,
-            "height": 77
+            "height": 90
           },
           "draggable": true,
           "selectable": true,
@@ -7718,10 +7718,10 @@ PROGRAM main
             "deletable": false
           },
           "width": 0,
-          "height": 108,
+          "height": 121,
           "measured": {
             "width": 0,
-            "height": 108
+            "height": 121
           },
           "draggable": false,
           "selectable": false,
@@ -7736,10 +7736,10 @@ PROGRAM main
             "y": 56
           },
           "width": 62.599999999999994,
-          "height": 18,
+          "height": 31,
           "measured": {
             "width": 62.599999999999994,
-            "height": 18
+            "height": 31
           },
           "data": {
             "handles": [
@@ -7832,7 +7832,7 @@ PROGRAM main
           "type": "variable",
           "position": {
             "x": 74,
-            "y": 74
+            "y": 87
           },
           "width": 62.599999999999994,
           "height": 18,
@@ -7849,7 +7849,7 @@ PROGRAM main
                 "type": "source",
                 "glbPosition": {
                   "x": 136.6,
-                  "y": 83
+                  "y": 96
                 },
                 "relPosition": {
                   "x": 62.599999999999994,
@@ -7866,7 +7866,7 @@ PROGRAM main
                 "type": "source",
                 "glbPosition": {
                   "x": 136.6,
-                  "y": 83
+                  "y": 96
                 },
                 "relPosition": {
                   "x": 62.599999999999994,
@@ -7881,7 +7881,7 @@ PROGRAM main
               "type": "source",
               "glbPosition": {
                 "x": 136.6,
-                "y": 83
+                "y": 96
               },
               "relPosition": {
                 "x": 62.599999999999994,
@@ -7924,10 +7924,10 @@ PROGRAM main
             "y": 56
           },
           "width": 62.599999999999994,
-          "height": 18,
+          "height": 31,
           "measured": {
             "width": 62.599999999999994,
-            "height": 18
+            "height": 31
           },
           "data": {
             "handles": [
@@ -8067,11 +8067,11 @@ PROGRAM main
       "id": "rung_main_55797d0b-6a19-48ff-9e73-fd70368c89da",
       "comment": "Contagem da recarga",
       "defaultBounds": [
-        381.19999999999993,
+        374,
         95.2
       ],
       "reactFlowViewport": [
-        381.19999999999993,
+        374,
         115.2
       ],
       "nodes": [
@@ -8313,14 +8313,14 @@ PROGRAM main
           "id": "BLOCK_0e036afb-f3cc-4de0-a0d3-fd0e74dcba58",
           "type": "block",
           "position": {
-            "x": 191.79999999999998,
+            "x": 184.6,
             "y": 24.200000000000003
           },
           "data": {
             "handles": [
               {
                 "glbPosition": {
-                  "x": 191.79999999999998,
+                  "x": 184.6,
                   "y": 52.2
                 },
                 "relPosition": {
@@ -8338,7 +8338,7 @@ PROGRAM main
               },
               {
                 "glbPosition": {
-                  "x": 191.79999999999998,
+                  "x": 184.6,
                   "y": 70.2
                 },
                 "relPosition": {
@@ -8356,7 +8356,7 @@ PROGRAM main
               },
               {
                 "glbPosition": {
-                  "x": 254.2,
+                  "x": 247,
                   "y": 52.2
                 },
                 "relPosition": {
@@ -8374,7 +8374,7 @@ PROGRAM main
               },
               {
                 "glbPosition": {
-                  "x": 254.2,
+                  "x": 247,
                   "y": 70.2
                 },
                 "relPosition": {
@@ -8394,7 +8394,7 @@ PROGRAM main
             "inputHandles": [
               {
                 "glbPosition": {
-                  "x": 191.79999999999998,
+                  "x": 184.6,
                   "y": 52.2
                 },
                 "relPosition": {
@@ -8412,7 +8412,7 @@ PROGRAM main
               },
               {
                 "glbPosition": {
-                  "x": 191.79999999999998,
+                  "x": 184.6,
                   "y": 70.2
                 },
                 "relPosition": {
@@ -8432,7 +8432,7 @@ PROGRAM main
             "outputHandles": [
               {
                 "glbPosition": {
-                  "x": 254.2,
+                  "x": 247,
                   "y": 52.2
                 },
                 "relPosition": {
@@ -8450,7 +8450,7 @@ PROGRAM main
               },
               {
                 "glbPosition": {
-                  "x": 254.2,
+                  "x": 247,
                   "y": 70.2
                 },
                 "relPosition": {
@@ -8469,7 +8469,7 @@ PROGRAM main
             ],
             "inputConnector": {
               "glbPosition": {
-                "x": 191.79999999999998,
+                "x": 184.6,
                 "y": 52.2
               },
               "relPosition": {
@@ -8487,7 +8487,7 @@ PROGRAM main
             },
             "outputConnector": {
               "glbPosition": {
-                "x": 254.2,
+                "x": 247,
                 "y": 52.2
               },
               "relPosition": {
@@ -8588,14 +8588,14 @@ PROGRAM main
           "id": "COIL_efdd5a22-4183-41a7-9c88-64307021ffd1",
           "type": "coil",
           "position": {
-            "x": 332.99999999999994,
+            "x": 325.8,
             "y": 45.2
           },
           "data": {
             "handles": [
               {
                 "glbPosition": {
-                  "x": 332.99999999999994,
+                  "x": 325.8,
                   "y": 52.2
                 },
                 "relPosition": {
@@ -8612,7 +8612,7 @@ PROGRAM main
               },
               {
                 "glbPosition": {
-                  "x": 354.99999999999994,
+                  "x": 347.8,
                   "y": 52.2
                 },
                 "relPosition": {
@@ -8632,7 +8632,7 @@ PROGRAM main
             "inputHandles": [
               {
                 "glbPosition": {
-                  "x": 332.99999999999994,
+                  "x": 325.8,
                   "y": 52.2
                 },
                 "relPosition": {
@@ -8651,7 +8651,7 @@ PROGRAM main
             "outputHandles": [
               {
                 "glbPosition": {
-                  "x": 354.99999999999994,
+                  "x": 347.8,
                   "y": 52.2
                 },
                 "relPosition": {
@@ -8669,7 +8669,7 @@ PROGRAM main
             ],
             "inputConnector": {
               "glbPosition": {
-                "x": 332.99999999999994,
+                "x": 325.8,
                 "y": 52.2
               },
               "relPosition": {
@@ -8686,7 +8686,7 @@ PROGRAM main
             },
             "outputConnector": {
               "glbPosition": {
-                "x": 354.99999999999994,
+                "x": 347.8,
                 "y": 52.2
               },
               "relPosition": {
@@ -8734,14 +8734,14 @@ PROGRAM main
           "id": "right-rail-rung_main_55797d0b-6a19-48ff-9e73-fd70368c89da",
           "type": "powerRail",
           "position": {
-            "x": 381.19999999999993,
+            "x": 374,
             "y": 0
           },
           "data": {
             "handles": [
               {
                 "glbPosition": {
-                  "x": 381.19999999999993,
+                  "x": 374,
                   "y": 52.2
                 },
                 "relPosition": {
@@ -8761,7 +8761,7 @@ PROGRAM main
             "inputHandles": [
               {
                 "glbPosition": {
-                  "x": 381.19999999999993,
+                  "x": 374,
                   "y": 52.2
                 },
                 "relPosition": {
@@ -8781,7 +8781,7 @@ PROGRAM main
             "outputHandles": [],
             "inputConnector": {
               "glbPosition": {
-                "x": 381.19999999999993,
+                "x": 374,
                 "y": 52.2
               },
               "relPosition": {
@@ -8825,10 +8825,10 @@ PROGRAM main
             "x": 117.19999999999999,
             "y": 61.2
           },
-          "width": 62.599999999999994,
+          "width": 55.400000000000006,
           "height": 18,
           "measured": {
-            "width": 62.599999999999994,
+            "width": 55.400000000000006,
             "height": 18
           },
           "data": {
@@ -8839,11 +8839,11 @@ PROGRAM main
                 "isConnectable": false,
                 "type": "source",
                 "glbPosition": {
-                  "x": 179.79999999999998,
+                  "x": 172.6,
                   "y": 70.2
                 },
                 "relPosition": {
-                  "x": 62.599999999999994,
+                  "x": 55.400000000000006,
                   "y": 9
                 }
               }
@@ -8856,11 +8856,11 @@ PROGRAM main
                 "isConnectable": false,
                 "type": "source",
                 "glbPosition": {
-                  "x": 179.79999999999998,
+                  "x": 172.6,
                   "y": 70.2
                 },
                 "relPosition": {
-                  "x": 62.599999999999994,
+                  "x": 55.400000000000006,
                   "y": 9
                 }
               }
@@ -8871,11 +8871,11 @@ PROGRAM main
               "isConnectable": false,
               "type": "source",
               "glbPosition": {
-                "x": 179.79999999999998,
+                "x": 172.6,
                 "y": 70.2
               },
               "relPosition": {
-                "x": 62.599999999999994,
+                "x": 55.400000000000006,
                 "y": 9
               }
             },
@@ -8911,7 +8911,7 @@ PROGRAM main
           "id": "VARIABLE_e082b341-6575-46eb-a634-e8bf8e009406",
           "type": "variable",
           "position": {
-            "x": 266.2,
+            "x": 259,
             "y": 61.2
           },
           "width": 26.599999999999994,
@@ -8928,7 +8928,7 @@ PROGRAM main
                 "isConnectable": false,
                 "type": "target",
                 "glbPosition": {
-                  "x": 266.2,
+                  "x": 259,
                   "y": 70.2
                 },
                 "relPosition": {
@@ -8944,7 +8944,7 @@ PROGRAM main
                 "isConnectable": false,
                 "type": "target",
                 "glbPosition": {
-                  "x": 266.2,
+                  "x": 259,
                   "y": 70.2
                 },
                 "relPosition": {
@@ -8960,7 +8960,7 @@ PROGRAM main
               "isConnectable": false,
               "type": "target",
               "glbPosition": {
-                "x": 266.2,
+                "x": 259,
                 "y": 70.2
               },
               "relPosition": {
@@ -9049,11 +9049,11 @@ PROGRAM main
       "comment": "Recarrega 5 créditos",
       "defaultBounds": [
         284.6,
-        90
+        103
       ],
       "reactFlowViewport": [
         284.6,
-        110
+        123
       ],
       "nodes": [
         {
@@ -9134,10 +9134,10 @@ PROGRAM main
             "deletable": false
           },
           "width": 0,
-          "height": 90,
+          "height": 103,
           "measured": {
             "width": 0,
-            "height": 90
+            "height": 103
           },
           "draggable": false,
           "selectable": false,
@@ -9562,10 +9562,10 @@ PROGRAM main
             "deletable": true
           },
           "width": 69,
-          "height": 59,
+          "height": 72,
           "measured": {
             "width": 69,
-            "height": 59
+            "height": 72
           },
           "draggable": true,
           "selectable": true,
@@ -9650,10 +9650,10 @@ PROGRAM main
             "deletable": false
           },
           "width": 0,
-          "height": 90,
+          "height": 103,
           "measured": {
             "width": 0,
-            "height": 90
+            "height": 103
           },
           "draggable": false,
           "selectable": false,
@@ -9757,10 +9757,10 @@ PROGRAM main
             "y": 56
           },
           "width": 62.599999999999994,
-          "height": 18,
+          "height": 31,
           "measured": {
             "width": 62.599999999999994,
-            "height": 18
+            "height": 31
           },
           "data": {
             "handles": [
