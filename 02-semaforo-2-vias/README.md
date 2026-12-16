@@ -250,7 +250,13 @@ do outro — o tempo do amarelo.
 
 ![Editor e debugger](docs/editor-debugger.png)
 
-O caminho IHM → Modbus → CLP foi exercitado contra um escravo Modbus de
+Com o runtime OpenPLC v4 rodando em Docker, a IHM lê o CLP real pelo socat
+em `127.0.0.1:1503`. A captura abaixo mostra a etapa E3 com `VERM_A` e
+`VERDE_B` ativos, o que confere com a tabela de etapas.
+
+![IHM rodando com o CLP real](docs/ihm-rodando.png)
+
+Antes disso, o caminho IHM → Modbus → CLP foi exercitado contra um escravo Modbus de
 teste com o mesmo mapa de coils: o pulso na coil 8 parte o ciclo em E1, a
 sequência percorre as quatro etapas em 14 s, o pulso na coil 9 apaga as seis
 lâmpadas e um novo LIGA reinicia em E1. Com o CLP fora do ar, a IHM mostra
