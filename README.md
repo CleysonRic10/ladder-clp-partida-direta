@@ -6,7 +6,6 @@ Projetos de automação industrial em **Ladder (IEC 61131-3)** feitos no [OpenPL
 
 | # | Projeto | Conceitos |
 |---|---|---|
-| 01 | [Partida direta de motor elétrico](01-partida-direta) | Selo, botoeira liga/desliga, parada de emergência, sinalização |
 | 02 | [Partida com pré-alarme e créditos](02-partida-pre-alarme-creditos) | Temporizadores TON, contador de acionamentos, borda de subida, intertravamento |
 
 ## Autor
