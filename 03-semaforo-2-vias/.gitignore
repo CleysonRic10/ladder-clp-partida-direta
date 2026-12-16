@@ -1,0 +1,13 @@
+# artefatos de compilacao do OpenPLC Editor
+build/
+*.st
+*.o
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# macOS
+.DS_Store

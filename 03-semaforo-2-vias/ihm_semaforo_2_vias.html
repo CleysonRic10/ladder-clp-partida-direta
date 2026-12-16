@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IHM — Semáforo 2 Vias</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+    background:#0f1216;color:#d8dee6;min-height:100vh;
+    padding:24px 16px;display:flex;justify-content:center;
+  }
+  .hmi{width:100%;max-width:1040px}
+  header{
+    display:flex;align-items:center;justify-content:space-between;
+    gap:16px;flex-wrap:wrap;
+    border-bottom:1px solid #222a33;padding-bottom:14px;margin-bottom:22px;
+  }
+  h1{font-size:17px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#f0f4f8}
+  .sub{font-size:12px;color:#6b7684;margin-top:3px;font-family:ui-monospace,Menlo,monospace}
+  .pill{
+    font-family:ui-monospace,Menlo,monospace;font-size:12px;font-weight:600;
+    padding:7px 14px;border-radius:999px;letter-spacing:.08em;
+    border:1px solid;transition:all .2s;
+  }
+  .pill.on{background:#0d2b16;border-color:#1d7a3c;color:#4ade80}
+  .pill.off{background:#2a1010;border-color:#7a2020;color:#f87171}
+
+  .grid{display:grid;grid-template-columns:1fr 340px;gap:22px;align-items:start}
+  @media(max-width:860px){.grid{grid-template-columns:1fr}}
+
+  .card{background:#161b22;border:1px solid #222a33;border-radius:12px;padding:20px}
+  .card h2{
+    font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;
+    color:#6b7684;margin-bottom:18px;
+  }
+
+  /* ---- cruzamento ---- */
+  .cruz{
+    position:relative;width:100%;aspect-ratio:1/.72;max-height:360px;
+    background:#1d2630;border-radius:10px;overflow:hidden;
+  }
+  .via-h,.via-v{position:absolute;background:#2b3642}
+  .via-h{left:0;right:0;top:50%;height:27%;transform:translateY(-50%)}
+  .via-v{top:0;bottom:0;left:50%;width:27%;transform:translateX(-50%)}
+  .faixa-h{
+    position:absolute;left:0;right:0;top:50%;height:2px;transform:translateY(-50%);
+    background:repeating-linear-gradient(90deg,#4a5666 0 22px,transparent 22px 44px);
+  }
+  .faixa-v{
+    position:absolute;top:0;bottom:0;left:50%;width:2px;transform:translateX(-50%);
+    background:repeating-linear-gradient(180deg,#4a5666 0 22px,transparent 22px 44px);
+  }
+
+  .poste{position:absolute;display:flex;flex-direction:column;align-items:center;gap:6px}
+  .poste.a{left:9%;top:50%;transform:translateY(-50%)}
+  .poste.b{left:50%;top:7%;transform:translateX(-50%)}
+  .tag{
+    font-family:ui-monospace,Menlo,monospace;font-size:10px;letter-spacing:.1em;
+    color:#8b97a6;background:#0f1216;padding:3px 8px;border-radius:4px;
+    border:1px solid #2b3642;
+  }
+  .caixa{
+    background:#10151b;border:1px solid #2f3a46;border-radius:9px;
+    padding:8px 7px;display:flex;flex-direction:column;gap:7px;
+    box-shadow:0 4px 14px rgba(0,0,0,.45);
+  }
+  .lamp{
+    width:30px;height:30px;border-radius:50%;
+    border:1px solid rgba(255,255,255,.07);
+    transition:background .12s,box-shadow .12s;
+  }
+  .lamp.r{background:#3a0e0e}
+  .lamp.y{background:#3a2e05}
+  .lamp.g{background:#0b3318}
+  .lamp.r.on{background:#ff3b30;box-shadow:0 0 16px 3px rgba(255,59,48,.6)}
+  .lamp.y.on{background:#ffc400;box-shadow:0 0 16px 3px rgba(255,196,0,.55)}
+  .lamp.g.on{background:#2fd968;box-shadow:0 0 16px 3px rgba(47,217,104,.55)}
+
+  /* ---- painel ---- */
+  .etapas{display:flex;flex-direction:column;gap:7px;margin-bottom:20px}
+  .etapa{
+    display:flex;align-items:center;gap:11px;padding:9px 11px;border-radius:7px;
+    background:#10151b;border:1px solid #222a33;transition:all .18s;
+  }
+  .etapa.ativa{background:#132033;border-color:#2563eb}
+  .etapa .cod{
+    font-family:ui-monospace,Menlo,monospace;font-size:12px;font-weight:700;
+    color:#6b7684;width:20px;
+  }
+  .etapa.ativa .cod{color:#60a5fa}
+  .etapa .desc{font-size:12px;color:#8b97a6;flex:1}
+  .etapa.ativa .desc{color:#d8dee6}
+  .etapa .t{font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#6b7684}
+
+  .barra{height:4px;background:#222a33;border-radius:2px;overflow:hidden;margin-bottom:6px}
+  .barra i{display:block;height:100%;background:#2563eb;width:0;border-radius:2px}
+  .cron{
+    display:flex;justify-content:space-between;
+    font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#6b7684;
+    margin-bottom:20px;
+  }
+
+  table{width:100%;border-collapse:collapse;font-family:ui-monospace,Menlo,monospace;font-size:11.5px}
+  th{
+    text-align:left;color:#6b7684;font-weight:600;font-size:10px;
+    letter-spacing:.08em;text-transform:uppercase;
+    padding:0 0 8px;border-bottom:1px solid #222a33;
+  }
+  th:last-child,td:last-child{text-align:right}
+  td{padding:6px 0;border-bottom:1px solid #1a2029;color:#8b97a6}
+  td.nome{color:#d8dee6}
+  td.v-true{color:#4ade80;font-weight:600}
+  td.v-false{color:#5a6472}
+
+  .botoes{display:flex;gap:11px;margin-top:22px}
+  button{
+    flex:1;padding:13px;border:1px solid;border-radius:8px;cursor:pointer;
+    font-family:ui-monospace,Menlo,monospace;font-size:12.5px;font-weight:700;
+    letter-spacing:.08em;background:transparent;transition:all .15s;
+  }
+  .b-liga{border-color:#1d7a3c;color:#4ade80}
+  .b-liga:hover{background:#0d2b16}
+  .b-desliga{border-color:#7a2020;color:#f87171}
+  .b-desliga:hover{background:#2a1010}
+  button:disabled{opacity:.32;cursor:not-allowed}
+  button:disabled:hover{background:transparent}
+
+  footer{
+    margin-top:22px;padding-top:14px;border-top:1px solid #222a33;
+    font-size:11px;color:#5a6472;line-height:1.6;
+  }
+  code{font-family:ui-monospace,Menlo,monospace;color:#8b97a6}
+</style>
+</head>
+<body>
+<div class="hmi">
+
+  <header>
+    <div>
+      <h1>Semáforo — Cruzamento de 2 Vias</h1>
+      <div class="sub">OpenPLC · main · ciclo 14 s</div>
+    </div>
+    <div class="pill off" id="pill">PARADO</div>
+  </header>
+
+  <div class="grid">
+
+    <div class="card">
+      <h2>Cruzamento</h2>
+      <div class="cruz">
+        <div class="via-h"></div>
+        <div class="via-v"></div>
+        <div class="faixa-h"></div>
+        <div class="faixa-v"></div>
+
+        <div class="poste a">
+          <div class="tag">VIA A</div>
+          <div class="caixa">
+            <div class="lamp r" id="VERM_A"></div>
+            <div class="lamp y" id="AMAR_A"></div>
+            <div class="lamp g" id="VERDE_A"></div>
+          </div>
+        </div>
+
+        <div class="poste b">
+          <div class="tag">VIA B</div>
+          <div class="caixa">
+            <div class="lamp r" id="VERM_B"></div>
+            <div class="lamp y" id="AMAR_B"></div>
+            <div class="lamp g" id="VERDE_B"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="botoes">
+        <button class="b-liga" id="btnLiga">LIGA</button>
+        <button class="b-desliga" id="btnDesliga" disabled>DESLIGA</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Etapas</h2>
+      <div class="etapas">
+        <div class="etapa" data-e="1"><span class="cod">E1</span><span class="desc">A verde · B vermelho</span><span class="t">5 s</span></div>
+        <div class="etapa" data-e="2"><span class="cod">E2</span><span class="desc">A amarelo · B vermelho</span><span class="t">2 s</span></div>
+        <div class="etapa" data-e="3"><span class="cod">E3</span><span class="desc">A vermelho · B verde</span><span class="t">5 s</span></div>
+        <div class="etapa" data-e="4"><span class="cod">E4</span><span class="desc">A vermelho · B amarelo</span><span class="t">2 s</span></div>
+      </div>
+
+      <div class="barra"><i id="barra"></i></div>
+      <div class="cron"><span id="etDisp">ET 0.0 s</span><span id="ptDisp">PT —</span></div>
+
+      <h2>Variáveis</h2>
+      <table>
+        <thead><tr><th>Nome</th><th>Endereço</th><th>Valor</th></tr></thead>
+        <tbody id="tab"></tbody>
+      </table>
+    </div>
+
+  </div>
+
+  <footer>
+    Esta IHM roda a mesma lógica das rungs no navegador, para demonstração.
+    Para ler o CLP de verdade, troque o motor por uma leitura Modbus TCP
+    (<code>coils 0..5</code>) do OpenPLC Runtime.
+  </footer>
+
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  var VARS = [
+    {n:"LIGA",     a:"%IX0.0"},
+    {n:"DESLIGA",  a:"%IX0.1"},
+    {n:"VERM_A",   a:"%QX0.0"},
+    {n:"AMAR_A",   a:"%QX0.1"},
+    {n:"VERDE_A",  a:"%QX0.2"},
+    {n:"VERM_B",   a:"%QX0.3"},
+    {n:"AMAR_B",   a:"%QX0.4"},
+    {n:"VERDE_B",  a:"%QX0.5"}
+  ];
+
+  // etapa: duracao em ms + lampadas ligadas
+  var ETAPAS = {
+    1:{pt:5000, on:["VERDE_A","VERM_B"]},
+    2:{pt:2000, on:["AMAR_A","VERM_B"]},
+    3:{pt:5000, on:["VERM_A","VERDE_B"]},
+    4:{pt:2000, on:["VERM_A","AMAR_B"]}
+  };
+
+  var rodando = false, etapa = 0, t0 = 0;
+  var el = {};
+  VARS.forEach(function(v){ el[v.n] = document.getElementById(v.n); });
+
+  var tab = document.getElementById("tab");
+  var linhas = {};
+  VARS.forEach(function(v){
+    var tr = document.createElement("tr");
+    tr.innerHTML = '<td class="nome">'+v.n+'</td><td>'+v.a+'</td><td class="v-false">FALSE</td>';
+    tab.appendChild(tr);
+    linhas[v.n] = tr.lastChild;
+  });
+
+  var etapasEl = document.querySelectorAll(".etapa");
+  var pill = document.getElementById("pill");
+  var barra = document.getElementById("barra");
+  var etDisp = document.getElementById("etDisp");
+  var ptDisp = document.getElementById("ptDisp");
+  var btnLiga = document.getElementById("btnLiga");
+  var btnDesliga = document.getElementById("btnDesliga");
+
+  function setVar(nome, valor){
+    var l = linhas[nome];
+    l.textContent = valor ? "TRUE" : "FALSE";
+    l.className = valor ? "v-true" : "v-false";
+    if (el[nome]) el[nome].classList.toggle("on", valor);
+  }
+
+  function pintar(){
+    var ligadas = rodando ? ETAPAS[etapa].on : [];
+    VARS.forEach(function(v){
+      if (v.n === "LIGA" || v.n === "DESLIGA") return;
+      setVar(v.n, ligadas.indexOf(v.n) !== -1);
+    });
+    etapasEl.forEach(function(e){
+      e.classList.toggle("ativa", rodando && Number(e.dataset.e) === etapa);
+    });
+    pill.textContent = rodando ? "RODANDO · E" + etapa : "PARADO";
+    pill.className = "pill " + (rodando ? "on" : "off");
+    ptDisp.textContent = rodando ? "PT " + (ETAPAS[etapa].pt/1000).toFixed(1) + " s" : "PT —";
+  }
+
+  function ligar(){
+    rodando = true; etapa = 1; t0 = performance.now();
+    setVar("LIGA", true); setVar("DESLIGA", false);
+    btnLiga.disabled = true; btnDesliga.disabled = false;
+    pintar();
+  }
+
+  function desligar(){
+    rodando = false; etapa = 0;
+    setVar("LIGA", false); setVar("DESLIGA", true);
+    btnLiga.disabled = false; btnDesliga.disabled = true;
+    barra.style.width = "0%";
+    etDisp.textContent = "ET 0.0 s";
+    pintar();
+    setTimeout(function(){ setVar("DESLIGA", false); }, 400);
+  }
+
+  function varrer(agora){
+    if (rodando){
+      var pt = ETAPAS[etapa].pt;
+      var et = agora - t0;
+      if (et >= pt){
+        etapa = etapa === 4 ? 1 : etapa + 1;
+        t0 = agora; et = 0;
+        pintar();
+      }
+      barra.style.width = Math.min(100, (et/pt)*100).toFixed(1) + "%";
+      etDisp.textContent = "ET " + (et/1000).toFixed(1) + " s";
+    }
+    requestAnimationFrame(varrer);
+  }
+
+  btnLiga.addEventListener("click", ligar);
+  btnDesliga.addEventListener("click", desligar);
+  pintar();
+  requestAnimationFrame(varrer);
+})();
+</script>
+</body>
+</html>

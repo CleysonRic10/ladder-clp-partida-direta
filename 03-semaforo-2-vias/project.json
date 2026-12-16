@@ -1,0 +1,46 @@
+{
+  "meta": {
+    "name": "Semaforo_2_vias",
+    "type": "plc-project"
+  },
+  "data": {
+    "dataTypes": [],
+    "globalVariableLists": [],
+    "pous": [],
+    "configuration": {
+      "resource": {
+        "tasks": [
+          {
+            "name": "task0",
+            "triggering": "Cyclic",
+            "interval": "T#20ms",
+            "priority": 1
+          }
+        ],
+        "instances": [
+          {
+            "name": "instance0",
+            "program": "main",
+            "task": "task0"
+          }
+        ],
+        "globalVariables": []
+      }
+    },
+    "libraries": [],
+    "debugVariables": {
+      "pous": {
+        "main": [
+          "LIGA",
+          "DESLIGA",
+          "VERM_A",
+          "AMAR_A",
+          "VERDE_A",
+          "VERM_B",
+          "AMAR_B",
+          "VERDE_B"
+        ]
+      }
+    }
+  }
+}

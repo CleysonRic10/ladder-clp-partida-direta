@@ -7,6 +7,7 @@ Projetos de automação industrial em **Ladder (IEC 61131-3)** feitos no [OpenPL
 | # | Projeto | Conceitos |
 |---|---|---|
 | 02 | [Partida com pré-alarme e créditos](02-partida-pre-alarme-creditos) | Temporizadores TON, contador de acionamentos, borda de subida, intertravamento |
+| 03 | [Semáforo de 2 vias](03-semaforo-2-vias) | Temporizadores TON, sequência de estados, memórias de etapa, IHM com Modbus TCP e Docker |
 
 ## Autor
 

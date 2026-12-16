@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IHM — Semáforo 2 Vias</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+    background:#0f1216;color:#d8dee6;min-height:100vh;
+    padding:24px 16px;display:flex;justify-content:center;
+  }
+  .hmi{width:100%;max-width:1040px}
+  header{
+    display:flex;align-items:center;justify-content:space-between;
+    gap:16px;flex-wrap:wrap;
+    border-bottom:1px solid #222a33;padding-bottom:14px;margin-bottom:22px;
+  }
+  h1{font-size:17px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#f0f4f8}
+  .sub{font-size:12px;color:#6b7684;margin-top:3px;font-family:ui-monospace,Menlo,monospace}
+  .pill{
+    font-family:ui-monospace,Menlo,monospace;font-size:12px;font-weight:600;
+    padding:7px 14px;border-radius:999px;letter-spacing:.08em;
+    border:1px solid;transition:all .2s;
+  }
+  .pill.on{background:#0d2b16;border-color:#1d7a3c;color:#4ade80}
+  .pill.off{background:#2a1010;border-color:#7a2020;color:#f87171}
+  .pill.wait{background:#2a2410;border-color:#7a6320;color:#fbbf24}
+
+  .grid{display:grid;grid-template-columns:1fr 340px;gap:22px;align-items:start}
+  @media(max-width:860px){.grid{grid-template-columns:1fr}}
+
+  .card{background:#161b22;border:1px solid #222a33;border-radius:12px;padding:20px}
+  .card h2{
+    font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;
+    color:#6b7684;margin-bottom:18px;
+  }
+
+  .cruz{
+    position:relative;width:100%;aspect-ratio:1/.72;max-height:360px;
+    background:#1d2630;border-radius:10px;overflow:hidden;
+  }
+  .via-h,.via-v{position:absolute;background:#2b3642}
+  .via-h{left:0;right:0;top:50%;height:27%;transform:translateY(-50%)}
+  .via-v{top:0;bottom:0;left:50%;width:27%;transform:translateX(-50%)}
+  .faixa-h{
+    position:absolute;left:0;right:0;top:50%;height:2px;transform:translateY(-50%);
+    background:repeating-linear-gradient(90deg,#4a5666 0 22px,transparent 22px 44px);
+  }
+  .faixa-v{
+    position:absolute;top:0;bottom:0;left:50%;width:2px;transform:translateX(-50%);
+    background:repeating-linear-gradient(180deg,#4a5666 0 22px,transparent 22px 44px);
+  }
+
+  .poste{position:absolute;display:flex;flex-direction:column;align-items:center;gap:6px}
+  .poste.a{left:9%;top:50%;transform:translateY(-50%)}
+  .poste.b{left:50%;top:7%;transform:translateX(-50%)}
+  .tag{
+    font-family:ui-monospace,Menlo,monospace;font-size:10px;letter-spacing:.1em;
+    color:#8b97a6;background:#0f1216;padding:3px 8px;border-radius:4px;
+    border:1px solid #2b3642;
+  }
+  .caixa{
+    background:#10151b;border:1px solid #2f3a46;border-radius:9px;
+    padding:8px 7px;display:flex;flex-direction:column;gap:7px;
+    box-shadow:0 4px 14px rgba(0,0,0,.45);
+  }
+  .lamp{
+    width:30px;height:30px;border-radius:50%;
+    border:1px solid rgba(255,255,255,.07);
+    transition:background .12s,box-shadow .12s;
+  }
+  .lamp.r{background:#3a0e0e}
+  .lamp.y{background:#3a2e05}
+  .lamp.g{background:#0b3318}
+  .lamp.r.on{background:#ff3b30;box-shadow:0 0 16px 3px rgba(255,59,48,.6)}
+  .lamp.y.on{background:#ffc400;box-shadow:0 0 16px 3px rgba(255,196,0,.55)}
+  .lamp.g.on{background:#2fd968;box-shadow:0 0 16px 3px rgba(47,217,104,.55)}
+
+  .etapas{display:flex;flex-direction:column;gap:7px;margin-bottom:20px}
+  .etapa{
+    display:flex;align-items:center;gap:11px;padding:9px 11px;border-radius:7px;
+    background:#10151b;border:1px solid #222a33;transition:all .18s;
+  }
+  .etapa.ativa{background:#132033;border-color:#2563eb}
+  .etapa .cod{
+    font-family:ui-monospace,Menlo,monospace;font-size:12px;font-weight:700;
+    color:#6b7684;width:20px;
+  }
+  .etapa.ativa .cod{color:#60a5fa}
+  .etapa .desc{font-size:12px;color:#8b97a6;flex:1}
+  .etapa.ativa .desc{color:#d8dee6}
+  .etapa .t{font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#6b7684}
+
+  table{width:100%;border-collapse:collapse;font-family:ui-monospace,Menlo,monospace;font-size:11.5px}
+  th{
+    text-align:left;color:#6b7684;font-weight:600;font-size:10px;
+    letter-spacing:.08em;text-transform:uppercase;
+    padding:0 0 8px;border-bottom:1px solid #222a33;
+  }
+  th:last-child,td:last-child{text-align:right}
+  td{padding:6px 0;border-bottom:1px solid #1a2029;color:#8b97a6}
+  td.nome{color:#d8dee6}
+  td.v-true{color:#4ade80;font-weight:600}
+  td.v-false{color:#5a6472}
+
+  .aviso{
+    margin-top:18px;padding:12px 14px;border-radius:8px;
+    background:#2a1010;border:1px solid #7a2020;
+    font-family:ui-monospace,Menlo,monospace;font-size:11.5px;
+    color:#f87171;line-height:1.5;display:none;
+  }
+  .aviso.visivel{display:block}
+
+  .botoes{display:flex;gap:11px;margin-top:18px}
+  button{
+    flex:1;padding:13px;border:1px solid;border-radius:8px;cursor:pointer;
+    font-family:ui-monospace,Menlo,monospace;font-size:12.5px;font-weight:700;
+    letter-spacing:.08em;background:transparent;transition:all .15s;
+  }
+  .b-liga{border-color:#1d7a3c;color:#4ade80}
+  .b-liga:hover:not(:disabled){background:#0d2b16}
+  .b-desliga{border-color:#7a2020;color:#f87171}
+  .b-desliga:hover:not(:disabled){background:#2a1010}
+  button:disabled{opacity:.32;cursor:not-allowed}
+
+  footer{
+    margin-top:22px;padding-top:14px;border-top:1px solid #222a33;
+    font-size:11px;color:#5a6472;line-height:1.6;
+  }
+  code{font-family:ui-monospace,Menlo,monospace;color:#8b97a6}
+</style>
+</head>
+<body>
+<div class="hmi">
+
+  <header>
+    <div>
+      <h1>Semáforo — Cruzamento de 2 Vias</h1>
+      <div class="sub" id="fonte">Modbus TCP · coils 0–9 · leitura a cada 400 ms</div>
+    </div>
+    <div class="pill wait" id="pill">CONECTANDO</div>
+  </header>
+
+  <div class="grid">
+
+    <div class="card">
+      <h2>Cruzamento</h2>
+      <div class="cruz">
+        <div class="via-h"></div>
+        <div class="via-v"></div>
+        <div class="faixa-h"></div>
+        <div class="faixa-v"></div>
+
+        <div class="poste a">
+          <div class="tag">VIA A</div>
+          <div class="caixa">
+            <div class="lamp r" id="VERM_A"></div>
+            <div class="lamp y" id="AMAR_A"></div>
+            <div class="lamp g" id="VERDE_A"></div>
+          </div>
+        </div>
+
+        <div class="poste b">
+          <div class="tag">VIA B</div>
+          <div class="caixa">
+            <div class="lamp r" id="VERM_B"></div>
+            <div class="lamp y" id="AMAR_B"></div>
+            <div class="lamp g" id="VERDE_B"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="aviso" id="aviso"></div>
+
+      <div class="botoes">
+        <button class="b-liga" id="btnLiga">LIGA</button>
+        <button class="b-desliga" id="btnDesliga">DESLIGA</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Etapas</h2>
+      <div class="etapas">
+        <div class="etapa" data-e="1"><span class="cod">E1</span><span class="desc">A verde · B vermelho</span><span class="t">5 s</span></div>
+        <div class="etapa" data-e="2"><span class="cod">E2</span><span class="desc">A amarelo · B vermelho</span><span class="t">2 s</span></div>
+        <div class="etapa" data-e="3"><span class="cod">E3</span><span class="desc">A vermelho · B verde</span><span class="t">5 s</span></div>
+        <div class="etapa" data-e="4"><span class="cod">E4</span><span class="desc">A vermelho · B amarelo</span><span class="t">2 s</span></div>
+      </div>
+
+      <h2>Variáveis lidas do CLP</h2>
+      <table>
+        <thead><tr><th>Nome</th><th>Coil · IEC</th><th>Valor</th></tr></thead>
+        <tbody id="tab"></tbody>
+      </table>
+    </div>
+
+  </div>
+
+  <footer>
+    As lâmpadas são lidas do CLP com a função Modbus 01 (read coils).
+    Os botões escrevem um pulso nas coils 8 e 9 com a função 05.
+    Toda a lógica do semáforo está no programa Ladder, não aqui.
+  </footer>
+
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  var VARS = [
+    {n:"VERM_A",  coil:0, iec:"%QX0.0"},
+    {n:"AMAR_A",  coil:1, iec:"%QX0.1"},
+    {n:"VERDE_A", coil:2, iec:"%QX0.2"},
+    {n:"VERM_B",  coil:3, iec:"%QX0.3"},
+    {n:"AMAR_B",  coil:4, iec:"%QX0.4"},
+    {n:"VERDE_B", coil:5, iec:"%QX0.5"}
+  ];
+
+  var BOTOES = [
+    {n:"LIGA",    coil:8, iec:"%MX0.0"},
+    {n:"DESLIGA", coil:9, iec:"%MX0.1"}
+  ];
+
+  var el = {}, linhas = {};
+  var tab = document.getElementById("tab");
+
+  function linhaTabela(v, ehLampada){
+    if (ehLampada) el[v.n] = document.getElementById(v.n);
+    var tr = document.createElement("tr");
+    tr.innerHTML = '<td class="nome">'+v.n+'</td><td>'+v.coil+' · '+v.iec+'</td><td class="v-false">FALSE</td>';
+    tab.appendChild(tr);
+    linhas[v.n] = tr.lastChild;
+  }
+
+  VARS.forEach(function(v){ linhaTabela(v, true); });
+  BOTOES.forEach(function(v){ linhaTabela(v, false); });
+
+  var etapasEl = document.querySelectorAll(".etapa");
+  var pill = document.getElementById("pill");
+  var aviso = document.getElementById("aviso");
+
+  function setVar(nome, valor){
+    var l = linhas[nome];
+    l.textContent = valor ? "TRUE" : "FALSE";
+    l.className = valor ? "v-true" : "v-false";
+    if (el[nome]) el[nome].classList.toggle("on", valor);
+  }
+
+  function apagarTudo(){
+    VARS.forEach(function(v){ setVar(v.n, false); });
+    BOTOES.forEach(function(v){ setVar(v.n, false); });
+    etapasEl.forEach(function(e){ e.classList.remove("ativa"); });
+  }
+
+  function pintar(dados){
+    if (!dados.conectado){
+      apagarTudo();
+      pill.textContent = "SEM CONEXÃO";
+      pill.className = "pill off";
+      aviso.textContent = dados.erro || "o CLP não respondeu";
+      aviso.classList.add("visivel");
+      return;
+    }
+
+    aviso.classList.remove("visivel");
+    VARS.forEach(function(v){ setVar(v.n, !!dados.lampadas[v.n]); });
+    setVar("LIGA", !!dados.liga);
+    setVar("DESLIGA", !!dados.desliga);
+    etapasEl.forEach(function(e){
+      e.classList.toggle("ativa", Number(e.dataset.e) === dados.etapa);
+    });
+
+    if (dados.etapa === 0){
+      pill.textContent = "PARADO";
+      pill.className = "pill wait";
+    } else {
+      pill.textContent = "RODANDO · E" + dados.etapa;
+      pill.className = "pill on";
+    }
+  }
+
+  function ler(){
+    fetch("/api/estado", {cache:"no-store"})
+      .then(function(r){ return r.json(); })
+      .then(pintar)
+      .catch(function(){
+        pintar({conectado:false, erro:"o servidor da IHM não respondeu"});
+      });
+  }
+
+  var btnLiga = document.getElementById("btnLiga");
+  var btnDesliga = document.getElementById("btnDesliga");
+
+  function comandar(acao, botao){
+    botao.disabled = true;
+    fetch("/api/comando", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({acao: acao})
+    })
+      .then(function(r){ return r.json(); })
+      .then(function(r){
+        if (!r.ok){
+          aviso.textContent = r.erro || "o comando falhou";
+          aviso.classList.add("visivel");
+        }
+      })
+      .catch(function(){
+        aviso.textContent = "o servidor da IHM não respondeu ao comando";
+        aviso.classList.add("visivel");
+      })
+      .then(function(){
+        botao.disabled = false;
+        ler();
+      });
+  }
+
+  btnLiga.addEventListener("click", function(){ comandar("liga", btnLiga); });
+  btnDesliga.addEventListener("click", function(){ comandar("desliga", btnDesliga); });
+
+  ler();
+  setInterval(ler, 400);
+})();
+</script>
+</body>
+</html>

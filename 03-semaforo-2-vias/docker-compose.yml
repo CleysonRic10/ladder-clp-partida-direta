@@ -1,0 +1,54 @@
+# OpenPLC Runtime v4 + ponte Modbus, para o projeto Semaforo_2_vias
+#
+#   docker compose up -d      inicia
+#   docker compose logs -f    acompanha
+#   docker compose down       para
+#
+# Portas no host:
+#   8443  API REST usada pelo OpenPLC Editor para enviar o programa.
+#         Nao e interface web; nao abra no navegador.
+#   1503  Modbus TCP, lido e escrito pela IHM.
+#
+# Por que existe o servico modbus-bridge:
+#
+# O runtime v4 sobe o servidor Modbus ligado ao loopback do container
+# (127.0.0.1:1502), mesmo com Network Interface em 0.0.0.0 no Editor.
+# O Docker encaminha para o IP do container, nao para o loopback dele,
+# entao publicar 1502 diretamente nao alcanca o servidor.
+#
+# O socat compartilha a pilha de rede do runtime (network_mode service:)
+# e repassa o que chega na 1503 para 127.0.0.1:1502. Como os dois
+# compartilham a mesma rede, a publicacao da porta fica no servico do
+# runtime, e nao no socat.
+#
+# Para conferir onde o runtime escuta:
+#   docker exec openplc-runtime sh -c 'cat /proc/net/tcp | grep " 0A "'
+#   05DE = 1502, 01F6 = 502, 20FB = 8443
+
+services:
+  openplc-runtime:
+    image: ghcr.io/autonomy-logic/openplc-runtime:latest
+    container_name: openplc-runtime
+    restart: unless-stopped
+    cap_add:
+      - SYS_NICE
+      - SYS_RESOURCE
+    ports:
+      - "8443:8443"     # API REST do Editor
+      - "1503:1503"     # Modbus TCP, via modbus-bridge
+    volumes:
+      - openplc-runtime-data:/var/run/runtime
+
+  modbus-bridge:
+    image: alpine/socat
+    container_name: openplc-modbus-bridge
+    restart: unless-stopped
+    network_mode: "service:openplc-runtime"
+    depends_on:
+      - openplc-runtime
+    command: >-
+      TCP-LISTEN:1503,fork,reuseaddr
+      TCP:127.0.0.1:1502
+
+volumes:
+  openplc-runtime-data:
