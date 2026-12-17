@@ -123,14 +123,13 @@
       margin-top:18px;border-top:1px solid var(--line);padding-top:16px}
   .sw .txt .a{font-size:13px;font-weight:600}
   .sw .txt .b{font-size:11.5px;color:var(--muted);margin-top:3px;max-width:30ch}
-  .toggle{
-    width:58px;height:30px;border-radius:999px;background:#1b2840;border:1px solid var(--line);
-    position:relative;cursor:pointer;flex:0 0 auto;transition:background .15s,border-color .15s;
-  }
-  .toggle::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;
-    background:#64748b;transition:transform .15s,background .15s}
-  .toggle.on{background:#7f1d1d;border-color:var(--red)}
-  .toggle.on::after{transform:translateX(28px);background:#fca5a5}
+  .falha-btns{display:flex;gap:10px;flex:0 0 auto}
+  .fbtn{padding:9px 16px;border-radius:8px;border:1px solid var(--line);background:#1b2840;
+    color:#e5e7eb;font-weight:700;font-size:12px;letter-spacing:.06em;cursor:pointer}
+  .fbtn:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+  .fbtn.falha{border-color:#7f1d1d}
+  .fbtn.falha.on{background:#7f1d1d;color:#fff}
+  .fbtn.rearme.on{background:#14532d;border-color:#166534;color:#fff}
 
   /* ---------- tabela de variaveis ---------- */
   table{width:100%;border-collapse:collapse;font-size:12.5px}
@@ -182,14 +181,12 @@
             <div class="addr">%QX0.1</div>
           </div>
           <div class="lamp">
-            <div class="bulb motor" id="lK1"></div>
-            <div class="label">K1 &ndash; CONTATOR</div>
-            <div class="addr">%QX0.2</div>
+            <div class="shaft" id="shaft"><div class="vane"></div></div>
+            <div class="label">MOTOR</div>
           </div>
         </div>
 
         <div class="motor-row">
-          <div class="shaft" id="shaft"><div class="vane"></div></div>
           <div class="motor-txt">
             <div class="t1" id="motorT1">Motor parado</div>
             <div class="t2" id="motorT2">Pressione LIGA para iniciar o pr&eacute;-alarme</div>
@@ -237,10 +234,10 @@
 
         <div class="sw">
           <div class="txt">
-            <div class="a">Rel&eacute; t&eacute;rmico atuado</div>
+            <div class="a">Rel&eacute; T&eacute;rmico</div>
             <div class="b">Contato NA (97-98) do rel&eacute;. Atuado, derruba o motor e bloqueia a partida.</div>
           </div>
-          <div class="toggle" id="swTermico" role="switch" aria-checked="false" tabindex="0"></div>
+          <div class="falha-btns"><button class="fbtn falha" id="bFalha" type="button" aria-pressed="false">FALHA</button><button class="fbtn rearme" id="bRearme" type="button" aria-pressed="false">REARME</button></div>
         </div>
       </div>
 
@@ -262,14 +259,14 @@
 
 var el = {
   sirene:document.getElementById("lSirene"), giro:document.getElementById("lGiro"),
-  k1:document.getElementById("lK1"), shaft:document.getElementById("shaft"),
+  shaft:document.getElementById("shaft"),
   t1:document.getElementById("motorT1"), t2:document.getElementById("motorT2"),
   barK:document.getElementById("barK"), barWrap:document.getElementById("barWrap"),
   barV:document.getElementById("barV"), vars:document.getElementById("vars"),
   pips:document.getElementById("pips"), credHint:document.getElementById("credHint"),
   recWrap:document.getElementById("recWrap"), credNum:document.getElementById("credNum"),
   bLiga:document.getElementById("bLiga"), bDesliga:document.getElementById("bDesliga"),
-  swT:document.getElementById("swTermico"), status:document.getElementById("status"),
+  bFalha:document.getElementById("bFalha"), bRearme:document.getElementById("bRearme"), status:document.getElementById("status"),
   dot:document.getElementById("dot"), statusTxt:document.getElementById("statusTxt")
 };
 
@@ -325,21 +322,34 @@ function botaoPulso(btn, acao){
 botaoPulso(el.bLiga, "liga");
 botaoPulso(el.bDesliga, "desliga");
 
-/* chave do termico: fica no estado escolhido */
-function alternarTermico(){
-  var novo = !termicoAtual;
-  comando("termico", novo).then(function(d){
-    if(d && d.ok){ termicoAtual = novo; desenharTermico(); }
+/* FALHA = termico atuado (fica ate o REARME); REARME = libera a partida */
+function enviarTermico(valor){
+  comando("termico", valor).then(function(d){
+    if(d && d.ok){ termicoAtual = valor; desenharTermico(); }
   });
 }
 function desenharTermico(){
-  el.swT.classList.toggle("on", termicoAtual);
-  el.swT.setAttribute("aria-checked", termicoAtual ? "true" : "false");
+  el.bFalha.classList.toggle("on", termicoAtual);
+  el.bRearme.classList.toggle("on", !termicoAtual);
+  el.bFalha.setAttribute("aria-pressed", termicoAtual ? "true" : "false");
+  el.bRearme.setAttribute("aria-pressed", termicoAtual ? "false" : "true");
 }
-el.swT.addEventListener("click", alternarTermico);
-el.swT.addEventListener("keydown", function(e){
-  if(e.key===" "||e.key==="Enter"){ e.preventDefault(); alternarTermico(); }
-});
+el.bFalha.addEventListener("click", function(){ enviarTermico(true); });
+el.bRearme.addEventListener("click", function(){ enviarTermico(false); });
+
+/* contagem da recarga (estimativa da IHM): comeca quando o saldo chega a 0 */
+var RECARGA_S = 90;
+var recargaIni = null;
+function calcularRecarga(c){
+  if(c > 0){ recargaIni = null; return null; }
+  if(recargaIni === null){ recargaIni = Date.now(); }
+  return Math.max(0, RECARGA_S - Math.floor((Date.now() - recargaIni) / 1000));
+}
+function fmtRecarga(r){
+  if(r === null) return "";
+  var m = Math.floor(r / 60), q = r % 60;
+  return m + ":" + (q < 10 ? "0" : "") + q;
+}
 
 var LINHAS = [
   ["BT_LIGA","%MX0.0",   function(s){return s.liga;}],
@@ -356,9 +366,9 @@ function render(s){
 
   el.sirene.classList.toggle("on", s.lampadas.SIRENE);
   el.giro.classList.toggle("on", s.lampadas.GIROFLEX);
-  el.k1.classList.toggle("on", s.lampadas.K1);
   el.shaft.classList.toggle("run", s.lampadas.K1);
 
+  var rec = calcularRecarga(s.creditos);
   if(s.lampadas.K1){
     el.t1.textContent = "Motor em funcionamento";
     el.t2.textContent = "K1 fechado. Giroflex ligado enquanto o motor gira.";
@@ -370,7 +380,7 @@ function render(s){
     el.t2.textContent = "Rearme o térmico para liberar a partida.";
   } else if(s.creditos <= 0){
     el.t1.textContent = "Sem créditos";
-    el.t2.textContent = "Partida bloqueada. O CLP recarrega 5 créditos após 1 min 30 s.";
+    el.t2.textContent = "Partida bloqueada. Recarga de 5 créditos em " + fmtRecarga(rec) + " (estimativa da IHM).";
   } else {
     el.t1.textContent = "Motor parado";
     el.t2.textContent = "Pressione LIGA para iniciar o pré-alarme.";
@@ -385,7 +395,7 @@ function render(s){
   el.credNum.textContent = c;
   for(var j=0;j<5;j++) pipsEls[j].classList.toggle("on", j < c);
   el.credHint.textContent = c <= 0
-    ? "Sem créditos: partida bloqueada."
+    ? "Sem créditos: partida bloqueada. Recarga em " + fmtRecarga(rec) + "."
     : "Cada partida do motor consome 1 crédito.";
 
   /* tabela */
